@@ -18,15 +18,14 @@ TOKEN = os.getenv("PAGE_ACCESS_TOKEN")
 VERIFY = os.getenv("VERIFY_TOKEN", "ghost_verify_2026")
 
 GRAPH = "https://graph.facebook.com/v21.0/me/messages"
-
 last_messages = {}
 
-# Original Prefix video - unchanged
 VIDEO_URL = "https://youtube.com/shorts/QalX73pxT6s?si=pNAjrCsg-G1XAMi6"
 
 
 def send(uid, message):
     if not TOKEN:
+        print("PAGE_ACCESS_TOKEN is missing!")
         return
 
     try:
@@ -47,7 +46,7 @@ def send(uid, message):
 
 @app.route("/", methods=["GET"])
 def home():
-    return "👻 GHOST BOT ULTRA ONLINE"
+    return "GHOST BOT ULTRA ONLINE"
 
 
 @app.route("/webhook", methods=["GET"])
@@ -87,7 +86,7 @@ def webhook():
 
             last_messages[sender] = now
 
-            # PREFIX / INFO
+            # PREFIX
             if text in ["/", "/info"]:
                 reply = (
                     prefix_command()
@@ -97,15 +96,7 @@ def webhook():
 
             # HELP
             elif text == "/help":
-                reply = (
-                    help_command()
-                    + "\n\n🎮 GAMES\n"
-                    + "/games\n/quiz\n/answer a\n"
-                    + "/guess\n/guessnum 5\n"
-                    + "/battle\n/dice\n/lovecalc name1 name2\n"
-                    + "\n🖼️ MEDIA\n"
-                    + "/pic Messi\n/song\n/video\n/welcome"
-                )
+                reply = help_command()
 
             # FUNNY
             elif text in [
@@ -126,8 +117,8 @@ def webhook():
             elif (
                 text in [
                     "/games", "/quiz", "/answer",
-                    "/guess", "/battle", "/dice",
-                    "/lovecalc"
+                    "/guess", "/guessnum",
+                    "/battle", "/dice", "/lovecalc"
                 ]
                 or text.startswith((
                     "/answer ",
