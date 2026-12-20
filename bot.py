@@ -8,6 +8,9 @@ from help import help_command
 from funny import funny_command
 from entertainment import entertainment_command
 from welcome import welcome_message
+from games import game_command
+from song import song_command
+from pic import pic_command
 
 app = Flask(__name__)
 
@@ -15,6 +18,7 @@ TOKEN = os.getenv("PAGE_ACCESS_TOKEN")
 VERIFY = os.getenv("VERIFY_TOKEN", "ghost_verify_2026")
 
 GRAPH = "https://graph.facebook.com/v21.0/me/messages"
+
 last_messages = {}
 
 # Original Prefix video - unchanged
@@ -36,8 +40,9 @@ def send(uid, message):
             timeout=15
         )
         response.raise_for_status()
-    except requests.RequestException:
-        pass
+
+    except requests.RequestException as error:
+        print("Send error:", error)
 
 
 @app.route("/", methods=["GET"])
@@ -62,13 +67,15 @@ def webhook():
 
     for entry in data.get("entry", []):
         for event in entry.get("messaging", []):
+
             sender = event.get("sender", {}).get("id")
 
             if not sender:
                 continue
 
             message = event.get("message", {})
-            text = message.get("text", "").strip().lower()
+            original_text = message.get("text", "").strip()
+            text = original_text.lower()
 
             if not text:
                 continue
@@ -80,6 +87,7 @@ def webhook():
 
             last_messages[sender] = now
 
+            # PREFIX / INFO
             if text in ["/", "/info"]:
                 reply = (
                     prefix_command()
@@ -87,18 +95,26 @@ def webhook():
                     + VIDEO_URL
                 )
 
-            elif text == "/welcome":
-                reply = welcome_message()
-
+            # HELP
             elif text == "/help":
-                reply = help_command()
+                reply = (
+                    help_command()
+                    + "\n\n🎮 GAMES\n"
+                    + "/games\n/quiz\n/answer a\n"
+                    + "/guess\n/guessnum 5\n"
+                    + "/battle\n/dice\n/lovecalc name1 name2\n"
+                    + "\n🖼️ MEDIA\n"
+                    + "/pic Messi\n/song\n/video\n/welcome"
+                )
 
+            # FUNNY
             elif text in [
                 "/funny", "/joke", "/dialogue",
                 "/attitude", "/troll", "/roast"
             ]:
                 reply = funny_command(text.replace("/", ""))
 
+            # ENTERTAINMENT
             elif text in [
                 "/dog", "/cat", "/slap", "/hug",
                 "/love", "/ship", "/dance", "/cry",
@@ -106,18 +122,56 @@ def webhook():
             ]:
                 reply = entertainment_command(text)
 
+            # GAMES
+            elif (
+                text in [
+                    "/games", "/quiz", "/answer",
+                    "/guess", "/battle", "/dice",
+                    "/lovecalc"
+                ]
+                or text.startswith((
+                    "/answer ",
+                    "/guessnum ",
+                    "/lovecalc "
+                ))
+            ):
+                game_text = text
+
+                if text.startswith("/lovecalc"):
+                    game_text = text.replace(
+                        "/lovecalc", "/love", 1
+                    )
+
+                reply = game_command(game_text, sender)
+
+            # SONG
+            elif text == "/song":
+                reply = song_command()
+
+            # PIC
+            elif text == "/pic" or text.startswith("/pic "):
+                reply = pic_command(original_text)
+
+            # WELCOME
+            elif text == "/welcome":
+                reply = welcome_message()
+
+            # OWNER
             elif text == "/owner":
                 reply = (
                     "👑 BOT OWNER: GHOST\n"
                     "💻 DEVELOPER: MUGDHO"
                 )
 
+            # STATUS
             elif text == "/status":
                 reply = "🟢 GHOST BOT IS ONLINE"
 
+            # VIDEO
             elif text == "/video":
                 reply = "🎬 WATCH VIDEO:\n" + VIDEO_URL
 
+            # NORMAL MESSAGES
             elif "hello" in text or "হ্যালো" in text:
                 reply = "👻 Hello! Welcome to Ghost Bot."
 
