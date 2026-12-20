@@ -26,8 +26,19 @@ def help_command():
 {PREFIX}pat
 {PREFIX}highfive
 
+🎮 GAMES
+{PREFIX}games
+{PREFIX}quiz
+{PREFIX}answer a
+{PREFIX}guess
+{PREFIX}guessnum 5
+{PREFIX}lovecalc name1 name2
+{PREFIX}battle
+{PREFIX}dice
+
 🎵 MEDIA
 {PREFIX}song
+{PREFIX}pic Messi
 {PREFIX}video
 {PREFIX}welcome
 
@@ -35,6 +46,7 @@ def help_command():
 {PREFIX}info
 {PREFIX}owner
 {PREFIX}status
+{PREFIX}help
 
 ━━━━━━━━━━━━━━━━━━
 🔥 POWERED BY GHOST BOT
