@@ -4,7 +4,7 @@ from config import BOT_NAME, PREFIX
 def help_command():
     return f"""
 👻 {BOT_NAME}
-━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━
 
 😂 FUNNY COMMANDS
 {PREFIX}funny
@@ -17,10 +17,8 @@ def help_command():
 🎭 ENTERTAINMENT
 {PREFIX}dog
 {PREFIX}cat
-{PREFIX}gay
 {PREFIX}slap
 {PREFIX}hug
-{PREFIX}kiss
 {PREFIX}love
 {PREFIX}ship
 {PREFIX}dance
@@ -28,7 +26,6 @@ def help_command():
 {PREFIX}angry
 {PREFIX}pat
 {PREFIX}highfive
-{PREFIX}kill
 
 🎵 MEDIA
 {PREFIX}song
@@ -37,9 +34,8 @@ def help_command():
 👑 BOT CONTROL
 {PREFIX}info
 {PREFIX}owner
-{PREFIX}admin
 {PREFIX}status
 
-━━━━━━━━━━━━━━
-🔥 Powered by GHOST BOT
+━━━━━━━━━━━━━━━━━━
+🔥 POWERED BY GHOST BOT
 """
