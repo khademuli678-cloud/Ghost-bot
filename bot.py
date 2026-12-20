@@ -1,4 +1,3 @@
-
 import os
 import time
 import requests
@@ -8,16 +7,17 @@ from prefix import prefix_command
 from help import help_command
 from funny import funny_command
 from entertainment import entertainment_command
+from welcome import welcome_message
 
 app = Flask(__name__)
 
 TOKEN = os.getenv("PAGE_ACCESS_TOKEN")
 VERIFY = os.getenv("VERIFY_TOKEN", "ghost_verify_2026")
-OWNER_ID = os.getenv("OWNER_ID", "")
 
 GRAPH = "https://graph.facebook.com/v21.0/me/messages"
 last_messages = {}
 
+# Original Prefix video - unchanged
 VIDEO_URL = "https://youtube.com/shorts/QalX73pxT6s?si=pNAjrCsg-G1XAMi6"
 
 
@@ -49,6 +49,7 @@ def home():
 def verify_webhook():
     if request.args.get("hub.verify_token") == VERIFY:
         return request.args.get("hub.challenge", ""), 200
+
     return "Verification failed", 403
 
 
@@ -80,7 +81,14 @@ def webhook():
             last_messages[sender] = now
 
             if text in ["/", "/info"]:
-                reply = prefix_command() + "\n\n🎬 ANIME VIDEO:\n" + VIDEO_URL
+                reply = (
+                    prefix_command()
+                    + "\n\n🎬 ANIME VIDEO:\n"
+                    + VIDEO_URL
+                )
+
+            elif text == "/welcome":
+                reply = welcome_message()
 
             elif text == "/help":
                 reply = help_command()
@@ -99,7 +107,10 @@ def webhook():
                 reply = entertainment_command(text)
 
             elif text == "/owner":
-                reply = "👑 BOT OWNER: GHOST\n💻 DEVELOPER: MUGDHO"
+                reply = (
+                    "👑 BOT OWNER: GHOST\n"
+                    "💻 DEVELOPER: MUGDHO"
+                )
 
             elif text == "/status":
                 reply = "🟢 GHOST BOT IS ONLINE"
