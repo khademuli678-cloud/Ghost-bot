@@ -1,4 +1,3 @@
-
 from config import BOT_NAME, PREFIX
 
 def help_command():
@@ -30,6 +29,7 @@ def help_command():
 🎵 MEDIA
 {PREFIX}song
 {PREFIX}video
+{PREFIX}welcome
 
 👑 BOT CONTROL
 {PREFIX}info
