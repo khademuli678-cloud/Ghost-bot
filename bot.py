@@ -1,7 +1,13 @@
+
 import os
 import time
 import requests
 from flask import Flask, request
+
+from prefix import prefix_command
+from help import help_command
+from info import info_command
+from funny import funny_command
 
 app = Flask(__name__)
 
@@ -11,6 +17,9 @@ OWNER_ID = os.getenv("OWNER_ID", "")
 
 GRAPH = "https://graph.facebook.com/v21.0/me/messages"
 last_messages = {}
+
+VIDEO_URL = "https://youtube.com/shorts/QalX73pxT6s?si=pNAjrCsg-G1XAMi6"
+
 
 def send(uid, message):
     if not TOKEN:
@@ -25,33 +34,18 @@ def send(uid, message):
         timeout=15
     )
 
-def send_video(uid, url):
-    if not TOKEN:
-        return
-    requests.post(
-        GRAPH,
-        params={"access_token": TOKEN},
-        json={
-            "recipient": {"id": uid},
-            "message": {
-                "attachment": {
-                    "type": "video",
-                    "payload": {"url": url}
-                }
-            }
-        },
-        timeout=20
-    )
 
 @app.route("/", methods=["GET"])
 def home():
     return "👻 GHOST BOT ULTRA ONLINE"
+
 
 @app.route("/webhook", methods=["GET"])
 def verify_webhook():
     if request.args.get("hub.verify_token") == VERIFY:
         return request.args.get("hub.challenge", ""), 200
     return "Verification failed", 403
+
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
@@ -63,6 +57,7 @@ def webhook():
     for entry in data.get("entry", []):
         for event in entry.get("messaging", []):
             sender = event.get("sender", {}).get("id")
+
             if not sender or sender == OWNER_ID:
                 continue
 
@@ -74,37 +69,34 @@ def webhook():
 
             now = time.time()
 
-            # Spam protection
             if now - last_messages.get(sender, 0) < 2:
                 continue
 
             last_messages[sender] = now
 
-            if text == "/help":
-                reply = (
-                    "👻 GHOST BOT ULTRA\n"
-                    "/help - Commands\n"
-                    "/owner - Owner\n"
-                    "/status - Bot Status\n"
-                    "/welcome - Welcome\n"
-                    "/video - Video Help\n"
-                    "/fun - Fun Message"
-                )
+            if text == "/":
+                reply = prefix_command() + "\n\n🎬 ANIME VIDEO:\n" + VIDEO_URL
+
+            elif text == "/help":
+                reply = help_command()
+
+            elif text == "/info":
+                reply = info_command()
+
+            elif text in [
+                "/funny", "/joke", "/dialogue",
+                "/attitude", "/troll", "/roast"
+            ]:
+                reply = funny_command(text.replace("/", ""))
 
             elif text == "/owner":
-                reply = "👑 GHOST BOT OWNER"
+                reply = "👑 BOT OWNER: GHOST\n💻 DEVELOPER: MUGDHO"
 
             elif text == "/status":
                 reply = "🟢 GHOST BOT IS ONLINE"
 
-            elif text == "/welcome":
-                reply = "👋 Welcome to GHOST BOT!"
-
-            elif text == "/fun":
-                reply = "😎 Ghost never sleeps! 👻"
-
             elif text == "/video":
-                reply = "🎬 Video feature: use the configured video URL."
+                reply = "🎬 WATCH VIDEO:\n" + VIDEO_URL
 
             elif "hello" in text or "হ্যালো" in text:
                 reply = "👻 Hello! Welcome to Ghost Bot."
@@ -121,6 +113,7 @@ def webhook():
             send(sender, reply)
 
     return "EVENT_RECEIVED", 200
+
 
 if __name__ == "__main__":
     app.run(
