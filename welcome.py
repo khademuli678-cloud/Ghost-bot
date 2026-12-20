@@ -1,4 +1,3 @@
-
 import random
 
 WELCOME_VIDEO = "https://youtube.com/shorts/s49fDLPyMlU?si=pQk1wR2R95yKyPUO"
