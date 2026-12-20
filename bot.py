@@ -6,7 +6,6 @@ from flask import Flask, request
 
 from prefix import prefix_command
 from help import help_command
-from info import info_command
 from funny import funny_command
 
 app = Flask(__name__)
@@ -24,15 +23,20 @@ VIDEO_URL = "https://youtube.com/shorts/QalX73pxT6s?si=pNAjrCsg-G1XAMi6"
 def send(uid, message):
     if not TOKEN:
         return
-    requests.post(
-        GRAPH,
-        params={"access_token": TOKEN},
-        json={
-            "recipient": {"id": uid},
-            "message": {"text": message}
-        },
-        timeout=15
-    )
+
+    try:
+        response = requests.post(
+            GRAPH,
+            params={"access_token": TOKEN},
+            json={
+                "recipient": {"id": uid},
+                "message": {"text": message}
+            },
+            timeout=15
+        )
+        response.raise_for_status()
+    except requests.RequestException:
+        pass
 
 
 @app.route("/", methods=["GET"])
@@ -74,14 +78,11 @@ def webhook():
 
             last_messages[sender] = now
 
-            if text == "/":
+            if text in ["/", "/info"]:
                 reply = prefix_command() + "\n\n🎬 ANIME VIDEO:\n" + VIDEO_URL
 
             elif text == "/help":
                 reply = help_command()
-
-            elif text == "/info":
-                reply = info_command()
 
             elif text in [
                 "/funny", "/joke", "/dialogue",
@@ -104,7 +105,7 @@ def webhook():
             elif "কেমন আছো" in text:
                 reply = "🔥 Ghost Bot ভালো আছে! তুমি কেমন আছো?"
 
-            elif "hi" in text:
+            elif text == "hi":
                 reply = "⚡ Hey! Ghost Bot is here."
 
             else:
