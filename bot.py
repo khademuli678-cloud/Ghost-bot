@@ -7,6 +7,7 @@ from flask import Flask, request
 from prefix import prefix_command
 from help import help_command
 from funny import funny_command
+from entertainment import entertainment_command
 
 app = Flask(__name__)
 
@@ -62,7 +63,7 @@ def webhook():
         for event in entry.get("messaging", []):
             sender = event.get("sender", {}).get("id")
 
-            if not sender or sender == OWNER_ID:
+            if not sender:
                 continue
 
             message = event.get("message", {})
@@ -89,6 +90,13 @@ def webhook():
                 "/attitude", "/troll", "/roast"
             ]:
                 reply = funny_command(text.replace("/", ""))
+
+            elif text in [
+                "/dog", "/cat", "/slap", "/hug",
+                "/love", "/ship", "/dance", "/cry",
+                "/angry", "/pat", "/highfive"
+            ]:
+                reply = entertainment_command(text)
 
             elif text == "/owner":
                 reply = "👑 BOT OWNER: GHOST\n💻 DEVELOPER: MUGDHO"
