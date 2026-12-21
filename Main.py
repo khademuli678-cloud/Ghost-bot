@@ -1,3 +1,10 @@
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "GHOST MESSENGER BOT IS ONLINE 👻"
 import random
 BOT_NAME = "GHOST MESSENGER BOT"
 BOT_PREFIX = "/"
