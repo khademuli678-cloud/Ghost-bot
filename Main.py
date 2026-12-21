@@ -1,23 +1,39 @@
 import os
+import requests
 from flask import Flask, request
 
 from config import BOT_NAME, PREFIX
-from prefix import prefix_command
-from help import help_command
-from funny import funny_command
-from entertainment import entertainment_command
-from welcome import welcome_message
-from games import game_command
-from song import song_command
-from pic import pic_command
+from handler import handle_message
 
 app = Flask(__name__)
 
 VERIFY_TOKEN = os.getenv("VERIFY_TOKEN", "ghost_verify")
+PAGE_ACCESS_TOKEN = os.getenv("PAGE_ACCESS_TOKEN")
+
 
 @app.route("/", methods=["GET"])
 def home():
     return f"{BOT_NAME} is running!"
+
+
+def send_message(recipient_id, message):
+    if not PAGE_ACCESS_TOKEN:
+        return
+
+    url = "https://graph.facebook.com/vXX.X/me/messages"
+
+    payload = {
+        "recipient": {"id": recipient_id},
+        "message": {"text": message}
+    }
+
+    requests.post(
+        url,
+        params={"access_token": PAGE_ACCESS_TOKEN},
+        json=payload,
+        timeout=15
+    )
+
 
 @app.route("/webhook", methods=["GET", "POST"])
 def webhook():
@@ -32,8 +48,20 @@ def webhook():
 
     data = request.get_json(silent=True) or {}
 
-    # Process incoming webhook events here.
+    for entry in data.get("entry", []):
+        for event in entry.get("messaging", []):
+            sender = event.get("sender", {}).get("id")
+            message = event.get("message", {})
+            text = message.get("text", "")
+
+            if sender and text:
+                reply = handle_message(text, sender)
+
+                if reply:
+                    send_message(sender, reply)
+
     return "EVENT_RECEIVED", 200
+
 
 if __name__ == "__main__":
     app.run(
